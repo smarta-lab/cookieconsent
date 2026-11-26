@@ -1022,3 +1022,21 @@ $service-toggle-knob-icon-width: 1.7px;
         transform: translateY(0)!important;
     }
 }
+/**
+ * On low viewports (e.g. high zoom levels or phones in landscape),
+ * the fixed header and footer leave almost no room for the content:
+ * the whole modal scrolls instead of its body only
+ */
+@media screen and (max-height: 400px){
+    #cc-main{
+        .pm{
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .pm__body{
+            flex: none;
+            overflow-y: visible;
+        }
+    }
+}
