@@ -279,7 +279,13 @@ export const createConsentModal = (api, createMainContainer) => {
         fireEvent(globalObj._customEvents._onModalReady, CONSENT_MODAL_NAME, dom._cm);
         createMainContainer();
         appendChild(dom._ccMain, dom._cmContainer);
-        handleFocusTrap(dom._cm);
+
+        /**
+         * Without disablePageInteraction the consent modal is a
+         * non-modal region, so Tab must be able to leave it
+         */
+        if (state._disablePageInteraction)
+            handleFocusTrap(dom._cm);
     }
 
     getModalFocusableData(1);

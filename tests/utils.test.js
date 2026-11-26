@@ -139,9 +139,10 @@ describe('Modal focus trap', () => {
         expect(document.activeElement).toBe(globalObj._dom._pmDivTabindex);
     });
 
-    it('Should wrap Shift+Tab from the consent modal initial focus target', () => {
-        CookieConsent.hidePreferences();
-        CookieConsent.show();
+    it('Should wrap Shift+Tab from the consent modal initial focus target', async () => {
+        CookieConsent.reset(true);
+        await CookieConsent.run({ ...testConfig, disablePageInteraction: true, autoShow: false });
+        CookieConsent.show(true);
         jest.advanceTimersByTime(200);
         expect(document.activeElement).toBe(globalObj._dom._cmDivTabindex);
         const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
@@ -223,6 +224,59 @@ describe('Modal focus trap', () => {
         document.activeElement.dispatchEvent(event);
 
         expect(event.defaultPrevented).toBe(false);
+    });
+});
+
+describe('Consent modal without disablePageInteraction', () => {
+
+    beforeEach(async () => {
+        CookieConsent.reset(true);
+        jest.useFakeTimers();
+        await CookieConsent.run({ ...testConfig, disablePageInteraction: false, autoShow: false });
+        CookieConsent.show(true);
+        jest.advanceTimersByTime(200);
+    });
+
+    afterEach(() => {
+        CookieConsent.reset(true);
+        jest.runOnlyPendingTimers();
+        jest.useRealTimers();
+    });
+
+    it('Should be a region, not a modal dialog', () => {
+        expect(globalObj._dom._cm.getAttribute('role')).toBe('region');
+        expect(globalObj._dom._cm.hasAttribute('aria-modal')).toBe(false);
+    });
+
+    it('Should still move the focus into the consent modal when shown', () => {
+        expect(document.activeElement).toBe(globalObj._dom._cmDivTabindex);
+    });
+
+    it.each([
+        ['forwards from the last control', false, 1],
+        ['backwards from the first control', true, 0]
+    ])('Should let Tab leave the consent modal %s', (description, shiftKey, start) => {
+        const control = globalObj._state._cmFocusableElements[start];
+        control.focus();
+        const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+
+        document.activeElement.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(false);
+        expect(document.activeElement).toBe(control);
+    });
+
+    it('Should still trap focus inside the preferences modal', () => {
+        CookieConsent.showPreferences();
+        jest.advanceTimersByTime(200);
+        const controls = globalObj._state._pmFocusableElements;
+        controls[1].focus();
+        const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+
+        document.activeElement.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(document.activeElement).toBe(controls[0]);
     });
 });
 
