@@ -455,6 +455,56 @@ $service-toggle-knob-icon-width: 1.7px;
         pointer-events: none;
         overflow: hidden;
     }
+
+    /**
+     * Forced colors remove the backgrounds and shadows of the track and the
+     * knob, so that only the icon would remain: draw them with system colors
+     */
+    @media (forced-colors: active) {
+        .toggle__icon{
+            forced-color-adjust: none;
+            background: Canvas;
+            box-shadow: 0 0 0 1px CanvasText;
+
+            .toggle__icon-circle {
+                background: CanvasText;
+                box-shadow: none;
+            }
+
+            svg {
+                stroke: Canvas;
+            }
+        }
+
+        .section__toggle:checked{
+
+            &~.toggle__icon{
+                background: Highlight;
+                box-shadow: 0 0 0 1px Highlight;
+
+                .toggle__icon-circle {
+                    background: HighlightText;
+                }
+
+                svg {
+                    stroke: Highlight;
+                }
+            }
+
+            &:disabled~.toggle__icon{
+                background: Canvas;
+                box-shadow: 0 0 0 1px GrayText;
+
+                .toggle__icon-circle {
+                    background: GrayText;
+                }
+
+                svg {
+                    stroke: Canvas;
+                }
+            }
+        }
+    }
     /* END: Section Toggle */
 
     .pm__section-desc-wrapper{
