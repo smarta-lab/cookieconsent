@@ -488,3 +488,61 @@ describe('Modal timers after reset', () => {
         expect(errors).toEqual([]);
     })
 })
+
+describe("Description of a service", () => {
+
+    beforeAll(() => {
+        api = CookieConsent;
+    })
+
+    afterEach(() => {
+        api.reset(true);
+    })
+
+    const config = () => ({
+        categories: {
+            external: {
+                services: {
+                    video: { label: 'Video', description: 'Provider: <a href="https://example.org/privacy">Example</a>' },
+                    map: { label: 'Map' }
+                }
+            }
+        },
+        language: {
+            default: 'en',
+            translations: {
+                en: {
+                    consentModal: {},
+                    preferencesModal: {
+                        sections: [{ title: 'External', linkedCategory: 'external' }]
+                    }
+                }
+            }
+        }
+    });
+
+    it('Should show the description below the label and describe the toggle with it', async () => {
+        await api.run(config());
+        api.showPreferences();
+
+        const desc = document.getElementById('external-video-service-desc');
+        expect(desc).toBeInstanceOf(HTMLElement);
+        expect(desc.className).toBe('pm__service-desc');
+        expect(desc.innerHTML).toBe('Provider: <a href="https://example.org/privacy">Example</a>');
+        expect(desc.previousElementSibling.textContent).toBe('Video');
+        expect(desc.parentElement.className).toBe('pm__service-text');
+
+        const toggle = globalObj._dom._serviceCheckboxInputs['external']['video'];
+        expect(toggle.getAttribute('aria-describedby')).toBe('external-video-service-desc');
+    })
+
+    it('Should keep the markup of a service without description', async () => {
+        await api.run(config());
+        api.showPreferences();
+
+        const toggle = globalObj._dom._serviceCheckboxInputs['external']['map'];
+        expect(toggle.hasAttribute('aria-describedby')).toBe(false);
+        const header = toggle.closest('.pm__service').querySelector('.pm__service-header');
+        expect(Array.from(header.children).map((child) => child.className)).toEqual(['pm__service-icon', 'pm__service-title']);
+    })
+})

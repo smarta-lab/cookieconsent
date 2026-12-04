@@ -348,7 +348,28 @@ const createServices = (services, serviceNames, categoryObject, categoryName) =>
         serviceTitle.innerHTML = serviceLabel;
 
         appendChild(serviceHeader, serviceIconContainer);
-        appendChild(serviceHeader, serviceTitle);
+
+        if (service && service.description) {
+            /**
+             * Wrap title and description, so that the description is shown below the title
+             */
+            const serviceText = createNode(DIV_TAG);
+            const serviceDesc = createNode(DIV_TAG);
+
+            addClassPm(serviceText, 'service-text');
+            addClassPm(serviceDesc, 'service-desc');
+
+            serviceDesc.id = categoryName + '-' + serviceName + '-service-desc';
+            serviceDesc.innerHTML = service.description;
+            setAttribute(toggleLabel.querySelector('input'), 'aria-describedby', serviceDesc.id);
+
+            appendChild(serviceText, serviceTitle);
+            appendChild(serviceText, serviceDesc);
+            appendChild(serviceHeader, serviceText);
+        } else {
+            appendChild(serviceHeader, serviceTitle);
+        }
+
         appendChild(serviceDiv, serviceHeader);
         appendChild(serviceDiv, toggleLabel);
         appendChild(servicesContainer, serviceDiv);

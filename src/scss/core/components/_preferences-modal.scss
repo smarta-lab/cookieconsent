@@ -559,6 +559,20 @@ $service-toggle-knob-icon-width: 1.7px;
         width: 100%;
     }
 
+    .pm__service-text{
+        display: flex;
+        flex-direction: column;
+        gap: .2em;
+        width: 100%;
+    }
+
+    .pm__service-desc{
+        font-size: .85em;
+        line-height: 1.4em;
+        color: var(--cc-secondary-color);
+        word-break: break-word;
+    }
+
     .pm__section-desc{
         line-height: 1.5em;
     }

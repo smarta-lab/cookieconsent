@@ -82,6 +82,12 @@ declare namespace CookieConsent {
         label?: string
 
         /**
+         * Description shown below the label (can also be html markup);
+         * the toggle of the service is described by it.
+         */
+        description?: string
+
+        /**
          * Callback executed when the service is accepted.
          */
         onAccept?: () => void
